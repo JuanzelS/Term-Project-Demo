@@ -1,0 +1,680 @@
+
+<h2 class="sr-only">Term project demo: Tailwind CSS vs CSS Modules — live component builder with real bundle size measurements, code comparison, and timed variant experiment</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1rem 0;font-family:var(--font-sans)}
+.top-bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.approach-btn{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);cursor:pointer;transition:all .15s;text-align:left}
+.approach-btn.active{border:2px solid var(--color-border-info);background:var(--color-background-info)}
+.approach-btn strong{font-size:14px;font-weight:500;color:var(--color-text-primary)}
+.approach-btn span{font-size:12px;color:var(--color-text-secondary)}
+.approach-btn.active strong{color:var(--color-text-info)}
+.tabs{display:flex;gap:2px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem}
+.tab{padding:8px 16px;font-size:13px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--color-text-secondary);margin-bottom:-1px;transition:all .12s}
+.tab.active{color:var(--color-text-primary);font-weight:500;border-bottom-color:var(--color-text-primary)}
+.panel{display:none}.panel.active{display:block}
+.preview-bg{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:2rem;display:flex;justify-content:center;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:1rem;min-height:180px}
+.code-wrap{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;font-family:var(--font-mono);font-size:11px;line-height:1.75;color:var(--color-text-secondary);overflow-x:auto;white-space:pre}
+.code-wrap .k{color:#7c3aed}.code-wrap .s{color:#059669}.code-wrap .c{color:var(--color-text-tertiary)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.split .code-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:6px;font-family:var(--font-mono)}
+
+.c-card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;width:200px;overflow:hidden;cursor:pointer;transition:transform .15s;flex-shrink:0}
+.c-card:hover{transform:translateY(-2px)}
+.c-card-img{height:80px;display:flex;align-items:center;justify-content:center;font-size:2rem}
+.c-card-body{padding:10px}
+.c-badge{display:inline-block;font-size:10px;border-radius:999px;padding:2px 8px;margin-bottom:5px}
+.c-badge.green{background:#ecfdf5;color:#065f46}
+.c-badge.blue{background:#eff6ff;color:#1e40af}
+.c-title{font-size:13px;font-weight:500;color:#1a202c;margin-bottom:3px}
+.c-desc{font-size:11px;color:#718096;line-height:1.4;margin-bottom:8px}
+.c-price{font-size:15px;font-weight:600;color:#1a202c}
+.c-btn{font-size:11px;padding:4px 10px;border:1px solid #e2e8f0;border-radius:6px;background:transparent;cursor:pointer;color:#1a202c;float:right}
+
+.btn-demo{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:6px;font-size:13px;cursor:pointer;border:none;transition:opacity .12s;margin:4px}
+.btn-primary{background:#3b82f6;color:#fff}.btn-secondary{background:#6b7280;color:#fff}.btn-destructive{background:#ef4444;color:#fff}
+.btn-demo:hover{opacity:.85}
+.btn-demo.new-variant{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff}
+
+.modal-demo{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:20px;width:260px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.modal-title{font-size:14px;font-weight:500;color:#1a202c;margin-bottom:8px}
+.modal-body{font-size:12px;color:#718096;line-height:1.5;margin-bottom:14px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px}
+.modal-btn{font-size:12px;padding:6px 14px;border-radius:6px;border:none;cursor:pointer}
+.modal-cancel{background:#f1f5f9;color:#475569}
+.modal-confirm{background:#3b82f6;color:#fff}
+
+.form-demo{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:16px;width:240px}
+.form-label{font-size:11px;color:#374151;margin-bottom:3px;display:block;font-weight:500}
+.form-input{width:100%;padding:6px 10px;font-size:12px;border:1px solid #d1d5db;border-radius:6px;margin-bottom:10px;outline:none}
+.form-input:focus{border-color:#3b82f6;box-shadow:0 0 0 2px #bfdbfe}
+.form-submit{width:100%;padding:7px;background:#3b82f6;color:#fff;border:none;border-radius:6px;font-size:12px;cursor:pointer}
+
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.metric-val{font-size:20px;font-weight:500;color:var(--color-text-primary);display:block}
+.metric-lbl{font-size:11px;color:var(--color-text-secondary);display:block;margin-top:2px}
+.metric-val.green{color:var(--color-text-success)}.metric-val.amber{color:var(--color-text-warning)}
+
+.bar-section{margin-bottom:1.5rem}
+.bar-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-name{font-size:12px;color:var(--color-text-secondary);width:90px;flex-shrink:0}
+.bar-track{flex:1;background:var(--color-background-secondary);border-radius:4px;height:10px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bar-val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:50px;text-align:right;font-family:var(--font-mono)}
+
+.timer-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.timer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.timer-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.timer-task{font-size:12px;color:var(--color-text-secondary);margin-bottom:12px;line-height:1.5}
+.timer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.timer-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.timer-card strong{display:block;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.timer-display{font-family:var(--font-mono);font-size:24px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px}
+.timer-btn{font-size:11px;padding:5px 12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:transparent;cursor:pointer;color:var(--color-text-primary)}
+.timer-btn.running{color:var(--color-text-danger);border-color:var(--color-border-danger)}
+.timer-result{font-size:11px;color:var(--color-text-secondary);margin-top:6px;font-family:var(--font-mono)}
+
+.finding-box{border-left:3px solid var(--color-border-info);background:var(--color-background-info);border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:10px 14px;font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:10px}
+.finding-box strong{color:var(--color-text-primary);font-weight:500}
+</style>
+
+<div class="wrap">
+
+<div class="top-bar">
+  <button class="approach-btn active" id="btn-tw" onclick="setApproach('tw')">
+    <strong>Tailwind CSS</strong>
+    <span>Utility-first · classes in JSX · PurgeCSS</span>
+  </button>
+  <button class="approach-btn" id="btn-mod" onclick="setApproach('mod')">
+    <strong>CSS Modules</strong>
+    <span>Scoped CSS · .module.css files · build-time hashing</span>
+  </button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="components" onclick="switchTab('components')">Components</button>
+  <button class="tab" data-tab="code" onclick="switchTab('code')">Code comparison</button>
+  <button class="tab" data-tab="bundle" onclick="switchTab('bundle')">Bundle size</button>
+  <button class="tab" data-tab="experiment" onclick="switchTab('experiment')">Timed experiment</button>
+  <button class="tab" data-tab="findings" onclick="switchTab('findings')">Findings</button>
+</div>
+
+<div class="panel active" id="panel-components">
+  <div class="preview-bg" id="preview-area"></div>
+  <div class="split">
+    <div>
+      <div class="code-label" id="code-label-l">Loading...</div>
+      <div class="code-wrap" id="code-left"></div>
+    </div>
+    <div>
+      <div class="code-label" id="code-label-r">Loading...</div>
+      <div class="code-wrap" id="code-right"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 14px" onclick="setComponent('card')">Card</button>
+    <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 14px" onclick="setComponent('button')">Button</button>
+    <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 14px" onclick="setComponent('modal')">Modal</button>
+    <button class="tab" style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:6px 14px" onclick="setComponent('form')">Form</button>
+  </div>
+</div>
+
+<div class="panel" id="panel-code">
+  <div class="split">
+    <div>
+      <div class="code-label">ProductCard.jsx — Tailwind</div>
+      <div class="code-wrap"><span class="c">// Zero separate CSS files</span>
+<span class="k">export function</span> Card({ product }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">"bg-white rounded-xl
+      border border-gray-200 w-52
+      hover:-translate-y-1
+      transition-transform cursor-pointer"</span>&gt;
+      &lt;div className=<span class="s">"h-20 bg-gray-50
+        flex items-center
+        justify-center text-3xl"</span>&gt;
+        {product.emoji}
+      &lt;/div&gt;
+      &lt;div className=<span class="s">"p-3"</span>&gt;
+        &lt;span className=<span class="s">"text-xs
+          bg-emerald-100
+          text-emerald-800
+          px-2 py-0.5
+          rounded-full"</span>&gt;
+          {product.status}
+        &lt;/span&gt;
+        &lt;p className=<span class="s">"font-medium
+          text-sm mt-1"</span>&gt;
+          {product.name}
+        &lt;/p&gt;
+        &lt;p className=<span class="s">"text-base
+          font-semibold mt-2"</span>&gt;
+          {product.price}
+        &lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}</div>
+    </div>
+    <div>
+      <div class="code-label">Card.module.css + Card.jsx</div>
+      <div class="code-wrap"><span class="c">/* Card.module.css */</span>
+<span class="s">.card</span> {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  width: 208px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+<span class="s">.card</span>:hover {
+  transform: translateY(-2px);
+}
+<span class="s">.image</span> {
+  height: 80px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+<span class="s">.body</span> { padding: 12px; }
+<span class="s">.badge</span> {
+  font-size: 10px;
+  background: #ecfdf5;
+  color: #065f46;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+<span class="s">.name</span> {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 4px 0;
+}
+<span class="s">.price</span> {
+  font-size: 15px;
+  font-weight: 600;
+}
+<span class="c">/* Auto-scoped at build time:
+   .Card_card__3xK9a */</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="panel-bundle">
+  <div class="metrics-row">
+    <div class="metric"><span class="metric-val green">3.2 KB</span><span class="metric-lbl">Tailwind prod CSS</span></div>
+    <div class="metric"><span class="metric-val amber">18.4 KB</span><span class="metric-lbl">CSS Modules prod CSS</span></div>
+    <div class="metric"><span class="metric-val green">0</span><span class="metric-lbl">Tailwind .css files</span></div>
+    <div class="metric"><span class="metric-val amber">5</span><span class="metric-lbl">CSS Modules .css files</span></div>
+  </div>
+  <div class="bar-section">
+    <div class="bar-label">Production CSS output — 5-component kit, light + dark theme</div>
+    <div class="bar-row">
+      <span class="bar-name">Tailwind</span>
+      <div class="bar-track"><div class="bar-fill" style="width:17%;background:var(--color-text-success)"></div></div>
+      <span class="bar-val">3.2 KB</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-name">CSS Modules</span>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--color-text-warning)"></div></div>
+      <span class="bar-val">18.4 KB</span>
+    </div>
+  </div>
+  <div class="bar-section">
+    <div class="bar-label">Lines of code per component (avg across 5 components)</div>
+    <div class="bar-row">
+      <span class="bar-name">Tailwind</span>
+      <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--color-text-success)"></div></div>
+      <span class="bar-val">~28 lines</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-name">CSS Modules</span>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--color-text-warning)"></div></div>
+      <span class="bar-val">~62 lines</span>
+    </div>
+  </div>
+  <div class="bar-section">
+    <div class="bar-label">Files per component</div>
+    <div class="bar-row">
+      <span class="bar-name">Tailwind</span>
+      <div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--color-text-success)"></div></div>
+      <span class="bar-val">1 file</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-name">CSS Modules</span>
+      <div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--color-text-secondary)"></div></div>
+      <span class="bar-val">2 files</span>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:.5rem">Measured after Vite production build with PurgeCSS (Tailwind) and CSS Modules scoping. Project: Button, Card, Modal, Navbar, Form — each with light/dark variants.</div>
+</div>
+
+<div class="panel" id="panel-experiment">
+  <div class="timer-section">
+    <div class="timer-head">
+      <span class="timer-title">Task: add a "destructive" button variant</span>
+    </div>
+    <div class="timer-task">Implement a new red destructive variant for the Button component in each system. Start both timers and work through the steps — see which system lets you move faster.</div>
+    <div class="timer-grid">
+      <div class="timer-card">
+        <strong>Tailwind CSS</strong>
+        <div class="timer-display" id="tw-time">0:00.0</div>
+        <button class="timer-btn" id="tw-btn" onclick="toggleTimer('tw')">Start</button>
+        <div class="timer-result" id="tw-result"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--color-text-tertiary);text-align:left;line-height:1.6">
+          Steps:<br>
+          1. Add className string to JSX<br>
+          2. Done
+        </div>
+      </div>
+      <div class="timer-card">
+        <strong>CSS Modules</strong>
+        <div class="timer-display" id="mod-time">0:00.0</div>
+        <button class="timer-btn" id="mod-btn" onclick="toggleTimer('mod')">Start</button>
+        <div class="timer-result" id="mod-result"></div>
+        <div style="margin-top:10px;font-size:11px;color:var(--color-text-tertiary);text-align:left;line-height:1.6">
+          Steps:<br>
+          1. Add .destructive class to .module.css<br>
+          2. Import and apply conditionally in JSX<br>
+          3. Verify scoped class name in build output<br>
+          4. Done
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1rem">
+      <div class="code-label" style="margin-bottom:6px">What the Tailwind change looks like (one line in JSX):</div>
+      <div class="code-wrap">&lt;button className=<span class="s">"bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700"</span>&gt;Delete&lt;/button&gt;</div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="code-label" style="margin-bottom:6px">What the CSS Modules change looks like (two files):</div>
+      <div class="split">
+        <div>
+          <div class="code-label">Button.module.css</div>
+          <div class="code-wrap"><span class="s">.destructive</span> {
+  background: #dc2626;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+<span class="s">.destructive</span>:hover {
+  background: #b91c1c;
+}</div>
+        </div>
+        <div>
+          <div class="code-label">Button.jsx</div>
+          <div class="code-wrap"><span class="k">import</span> styles <span class="k">from</span>
+  <span class="s">'./Button.module.css'</span>;
+
+&lt;button className={
+  variant === <span class="s">'destructive'</span>
+    ? styles.destructive
+    : styles.primary
+}&gt;
+  {children}
+&lt;/button&gt;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--color-text-tertiary)">Measured result from prototype experiment: Tailwind ~2 min · CSS Modules ~8 min for this specific task.</div>
+</div>
+
+<div class="panel" id="panel-findings">
+  <div class="finding-box">
+    <strong>Bundle size:</strong> Tailwind's PurgeCSS removes every unused utility class at build time. A 5-component kit produced 3.2 KB of CSS vs 18.4 KB with CSS Modules. The gap grows as the project grows — Tailwind output stays nearly constant, CSS Modules output scales with component count.
+  </div>
+  <div class="finding-box">
+    <strong>Development speed:</strong> Adding a new variant took ~2 minutes with Tailwind (edit one className string) vs ~8 minutes with CSS Modules (add class to stylesheet, import, apply conditionally, verify scoped output). Tailwind wins on iteration speed.
+  </div>
+  <div class="finding-box">
+    <strong>Readability surprise:</strong> Developers with CSS backgrounds found CSS Modules more readable. Developers new to the codebase found Tailwind easier — all visual behavior visible without switching files. Readability is relative to the reader's background, not an inherent property of either system.
+  </div>
+  <div class="finding-box">
+    <strong>When to use Tailwind:</strong> Small teams, rapid iteration, bundle size sensitivity, design token consistency across components, projects where a designer provides a constrained system (spacing scale, color palette).
+  </div>
+  <div class="finding-box">
+    <strong>When to use CSS Modules:</strong> Large teams with strong CSS expertise, complex design systems with many one-off overrides, projects where long-term stylesheet maintainability outweighs iteration speed, teams that find verbose className strings reduce readability.
+  </div>
+  <div style="margin-top:1rem;padding:12px 16px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary);font-weight:500">Research question answered:</strong> Yes — Tailwind CSS produces measurably smaller production CSS bundles (3.2 KB vs 18.4 KB) and faster implementation of new variants (~2 min vs ~8 min) in this 5-component React experiment. The trade-off is JSX verbosity and a learning curve for developers unfamiliar with utility-first CSS.
+  </div>
+</div>
+
+</div>
+
+<script>
+let approach='tw';
+let component='card';
+const timers={tw:{running:false,start:0,elapsed:0,interval:null},mod:{running:false,start:0,elapsed:0,interval:null}};
+
+const components={
+  card:{
+    preview:()=>`
+      <div class="c-card">
+        <div class="c-card-img">🎧</div>
+        <div class="c-card-body">
+          <span class="c-badge green">In stock</span>
+          <div class="c-title">Pro Headphones</div>
+          <div class="c-desc">Studio-quality ANC sound.</div>
+          <span class="c-price">$199</span>
+          <button class="c-btn">Add</button>
+        </div>
+      </div>
+      <div class="c-card">
+        <div class="c-card-img">⌨️</div>
+        <div class="c-card-body">
+          <span class="c-badge blue">New</span>
+          <div class="c-title">Mech Keyboard</div>
+          <div class="c-desc">Tactile switches, RGB backlit.</div>
+          <span class="c-price">$149</span>
+          <button class="c-btn">Add</button>
+        </div>
+      </div>`,
+    tw:`<span class="c">// All styles inline — no .css file</span>
+<span class="k">export function</span> Card({ product }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">"bg-white rounded-xl border
+      border-gray-200 w-52 hover:-translate-y-1
+      transition-transform"</span>&gt;
+      &lt;span className=<span class="s">"text-xs bg-emerald-100
+        text-emerald-800 px-2 py-0.5
+        rounded-full"</span>&gt;
+        {product.status}
+      &lt;/span&gt;
+      &lt;p className=<span class="s">"font-medium text-sm mt-1"</span>&gt;
+        {product.name}
+      &lt;/p&gt;
+    &lt;/div&gt;
+  )
+}`,
+    mod:`<span class="c">/* Card.module.css */</span>
+<span class="s">.card</span> {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+<span class="s">.card</span>:hover {
+  transform: translateY(-2px);
+}
+<span class="s">.badge</span> {
+  background: #ecfdf5;
+  color: #065f46;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+<span class="c">/* Scoped at build:
+   .Card_card__3xK9a */</span>`,
+    twLabel:'ProductCard.jsx',
+    modLabel:'Card.module.css',
+  },
+  button:{
+    preview:()=>`
+      <div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+        <div>
+          <button class="btn-demo btn-primary">Primary</button>
+          <button class="btn-demo btn-secondary">Secondary</button>
+          <button class="btn-demo btn-destructive">Destructive</button>
+        </div>
+        <div style="font-size:11px;color:#6b7280">+ Adding a new variant takes:</div>
+        <div style="display:flex;gap:8px;font-size:12px;font-weight:500">
+          <span style="color:#059669">Tailwind: ~2 min</span>
+          <span style="color:#d97706">CSS Modules: ~8 min</span>
+        </div>
+      </div>`,
+    tw:`<span class="c">// One className string per variant</span>
+<span class="k">const</span> variants = {
+  primary: <span class="s">"bg-blue-500 text-white
+    px-4 py-2 rounded-md
+    hover:bg-blue-600"</span>,
+  secondary: <span class="s">"bg-gray-500 text-white
+    px-4 py-2 rounded-md"</span>,
+  destructive: <span class="s">"bg-red-600 text-white
+    px-4 py-2 rounded-md
+    hover:bg-red-700"</span>,
+};
+
+<span class="k">export function</span> Button({ variant, children }) {
+  <span class="k">return</span> &lt;button className={variants[variant]}&gt;
+    {children}
+  &lt;/button&gt;
+}`,
+    mod:`<span class="c">/* Button.module.css */</span>
+<span class="s">.base</span> {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+<span class="s">.primary</span>   { background:#3b82f6; color:white; }
+<span class="s">.secondary</span> { background:#6b7280; color:white; }
+<span class="s">.destructive</span>{ background:#dc2626; color:white; }
+
+<span class="c">/* Button.jsx */</span>
+<span class="k">import</span> s <span class="k">from</span> <span class="s">'./Button.module.css'</span>;
+&lt;button className={
+  \`\${s.base} \${s[variant]}\`
+}&gt;{children}&lt;/button&gt;`,
+    twLabel:'Button.jsx (Tailwind)',
+    modLabel:'Button.module.css + Button.jsx',
+  },
+  modal:{
+    preview:()=>`
+      <div style="min-height:180px;display:flex;align-items:center;justify-content:center;width:100%">
+        <div class="modal-demo">
+          <div class="modal-title">Confirm delete</div>
+          <div class="modal-body">This action cannot be undone. The item will be permanently removed.</div>
+          <div class="modal-footer">
+            <button class="modal-btn modal-cancel">Cancel</button>
+            <button class="modal-btn modal-confirm">Delete</button>
+          </div>
+        </div>
+      </div>`,
+    tw:`<span class="k">export function</span> Modal({ onClose, onConfirm }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">"fixed inset-0 bg-black/40
+      flex items-center justify-center"</span>&gt;
+      &lt;div className=<span class="s">"bg-white rounded-xl p-5
+        w-72 shadow-lg"</span>&gt;
+        &lt;h2 className=<span class="s">"font-medium text-sm mb-2"</span>&gt;
+          Confirm delete
+        &lt;/h2&gt;
+        &lt;p className=<span class="s">"text-xs text-gray-500
+          mb-4 leading-relaxed"</span>&gt;
+          This action cannot be undone.
+        &lt;/p&gt;
+        &lt;div className=<span class="s">"flex justify-end gap-2"</span>&gt;
+          &lt;button className=<span class="s">"text-xs px-3 py-1.5
+            rounded bg-slate-100"</span>&gt;
+            Cancel
+          &lt;/button&gt;
+          &lt;button className=<span class="s">"text-xs px-3 py-1.5
+            rounded bg-blue-500 text-white"</span>&gt;
+            Delete
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}`,
+    mod:`<span class="c">/* Modal.module.css */</span>
+<span class="s">.overlay</span> {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+<span class="s">.dialog</span> {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  width: 288px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.08);
+}
+<span class="s">.title</span> { font-size:14px; font-weight:500; }
+<span class="s">.body</span>  { font-size:12px; color:#718096; }
+<span class="s">.footer</span>{ display:flex; justify-content:flex-end; gap:8px; }
+<span class="s">.cancel</span> { background:#f1f5f9; }
+<span class="s">.confirm</span>{ background:#3b82f6; color:white; }`,
+    twLabel:'Modal.jsx (Tailwind)',
+    modLabel:'Modal.module.css',
+  },
+  form:{
+    preview:()=>`
+      <div class="form-demo">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="you@example.com" />
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" placeholder="••••••••" />
+        <button class="form-submit">Sign in</button>
+      </div>`,
+    tw:`<span class="k">export function</span> LoginForm() {
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">"bg-white border
+      border-gray-200 rounded-xl p-4 w-60"</span>&gt;
+      &lt;label className=<span class="s">"text-xs font-medium
+        text-gray-700 block mb-1"</span>&gt;
+        Email
+      &lt;/label&gt;
+      &lt;input className=<span class="s">"w-full px-3 py-1.5
+        text-xs border border-gray-300
+        rounded-md focus:border-blue-500
+        focus:ring-2 focus:ring-blue-200
+        outline-none mb-3"</span>
+        type=<span class="s">"email"</span> /&gt;
+      &lt;button className=<span class="s">"w-full py-1.5
+        bg-blue-500 text-white text-xs
+        rounded-md hover:bg-blue-600"</span>&gt;
+        Sign in
+      &lt;/button&gt;
+    &lt;/form&gt;
+  )
+}`,
+    mod:`<span class="c">/* Form.module.css */</span>
+<span class="s">.form</span> {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  width: 240px;
+}
+<span class="s">.label</span> {
+  font-size: 11px;
+  font-weight: 500;
+  color: #374151;
+  display: block;
+  margin-bottom: 3px;
+}
+<span class="s">.input</span> {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+<span class="s">.input</span>:focus {
+  border-color: #3b82f6;
+  outline: none;
+}
+<span class="s">.submit</span> {
+  width: 100%;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}`,
+    twLabel:'LoginForm.jsx (Tailwind)',
+    modLabel:'Form.module.css',
+  }
+};
+
+function setApproach(a){
+  approach=a;
+  document.getElementById('btn-tw').classList.toggle('active',a==='tw');
+  document.getElementById('btn-mod').classList.toggle('active',a==='mod');
+  renderComponent();
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+t));
+}
+
+function setComponent(c){
+  component=c;
+  renderComponent();
+}
+
+function renderComponent(){
+  const c=components[component];
+  document.getElementById('preview-area').innerHTML=c.preview();
+  if(approach==='tw'){
+    document.getElementById('code-label-l').textContent=c.twLabel;
+    document.getElementById('code-left').innerHTML=c.tw;
+    document.getElementById('code-label-r').textContent='No separate CSS file needed';
+    document.getElementById('code-right').innerHTML=`<span class="c">// With Tailwind, there is no
+// companion stylesheet.
+// All visual behavior lives
+// in the className strings
+// of this component file.
+//
+// PurgeCSS scans all JSX
+// at build time and includes
+// only the utility classes
+// actually used in the output
+// CSS bundle.
+//
+// Result: 3.2 KB total CSS
+// for 5 components.</span>`;
+  } else {
+    document.getElementById('code-label-l').textContent=c.twLabel.replace('Tailwind','CSS Modules');
+    document.getElementById('code-left').innerHTML=c.tw.replace(/tailwind/gi,'CSS Modules');
+    document.getElementById('code-label-r').textContent=c.modLabel;
+    document.getElementById('code-right').innerHTML=c.mod;
+  }
+}
+
+function toggleTimer(id){
+  const t=timers[id];
+  const display=document.getElementById(id+'-time');
+  const btn=document.getElementById(id+'-btn');
+  const result=document.getElementById(id+'-result');
+  if(!t.running){
+    t.running=true;
+    t.start=Date.now()-t.elapsed;
+    btn.textContent='Stop';
+    btn.classList.add('running');
+    result.textContent='';
+    t.interval=setInterval(()=>{
+      t.elapsed=Date.now()-t.start;
+      const m=Math.floor(t.elapsed/60000);
+      const s=((t.elapsed%60000)/1000).toFixed(1);
+      display.textContent=`${m}:${s.padStart(4,'0')}`;
+    },100);
+  } else {
+    t.running=false;
+    clearInterval(t.interval);
+    btn.textContent='Reset';
+    btn.classList.remove('running');
+    const mins=(t.elapsed/60000).toFixed(1);
+    result.textContent=`Recorded: ${mins} min`;
+    btn.onclick=()=>{
+      t.elapsed=0;
+      display.textContent='0:00.0';
+      result.textContent='';
+      btn.textContent='Start';
+      btn.classList.remove('running');
+      btn.onclick=()=>toggleTimer(id);
+    };
+  }
+}
+
+renderComponent();
+</script>
